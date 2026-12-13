@@ -7,5 +7,12 @@ data class ProcessingOptions(
     val aspectRatio: OutputAspectRatio = OutputAspectRatio.VERTICAL_9_16,
     val generateCaptions: Boolean = true,
     val generateHooks: Boolean = true,
-    val maxClips: Int = 5
+    val maxClips: Int = 6,
+    val minClipSeconds: Int = 15,
+    val maxClipSeconds: Int = 60,
+    val videoTitle: String = "",
+    val channelName: String = "",
+    val campaignFocus: String = "",
+    val gameContext: String = "",
+    val isLive: Boolean = false
 )
