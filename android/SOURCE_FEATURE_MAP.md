@@ -5,7 +5,7 @@ This document records the original source areas that must be behaviorally preser
 | Capability | Original implementation | Android port boundary |
 |---|---|---|
 | AI provider settings and model discovery | `studio/ai.py` | **Foundation implemented:** native provider registry, model listing and connection test; encrypted key storage. Prompt/schema execution and retry/fallback parity remain in progress |
-| Highlight selection, scoring, hooks, titles, live judging, buffer review | `studio/brain.py` | Prompt/schema parity tests and AI analysis use cases |
+| Highlight selection, scoring, hooks, titles, live judging, buffer review | `studio/brain.py` | **First Android analysis engine implemented:** timestamped transcript windows, source-derived selection rules, provider-neutral JSON generation, score/category/hook/title/description/tags/reason, basic timestamp snapping and overlap rejection. Loud/chat markers are passed through; live judging, audio loudness calculation, exact sentence-boundary snapping and retry/model-pool parity remain pending |
 | Audio transcription, word timestamps, language model pool | `studio/transcribe.py`, `studio/fetch_model.py` | sherpa-onnx Android runtime, model packs, progress/cancel |
 | Video/audio download, URL preview, probing, audio extraction | `studio/media.py` | Android SAF import first; URL ingestion adapter with per-source capability checks |
 | Job queue, retries, cancellation, clip editing, render scheduling | `studio/jobs.py` | Room job database + WorkManager workers |
