@@ -1,0 +1,6 @@
+# Android build output
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
