@@ -69,7 +69,7 @@ class PeakCutAnalysisEngine(context: Context) : ClipAnalysisEngine {
                 startMs = (start * 1000).toLong(),
                 endMs = (end * 1000).toLong(),
                 title = cleanText(item.optString("title"), 100).ifBlank { "Untitled highlight" },
-                hook = cleanText(item.optString("hook"), 64).ifBlank { null },
+                hook = cleanText(item.optString("hook"), 64).takeIf { it.isNotBlank() },
                 score = item.optInt("score", 0).coerceIn(0, 100).toFloat(),
                 transcript = lines.filter { it.startSec < end && it.endSec > start }.joinToString(" ") { it.text },
                 category = cleanText(item.optString("category", "other"), 24),
