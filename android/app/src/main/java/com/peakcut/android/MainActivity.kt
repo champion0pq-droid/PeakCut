@@ -20,7 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.peakcut.android.ai.AiSettingsScreen
+import com.peakcut.android.media.AudioExtractionRepository
 import com.peakcut.android.media.VideoImportRepository
 import com.peakcut.android.media.VideoSource
 
@@ -47,6 +49,9 @@ private fun PeakCutHome(onOpenAi: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var selectedVideo by remember { mutableStateOf<VideoSource?>(null) }
     var importError by remember { mutableStateOf<String?>(null) }
+    var audioStatus by remember { mutableStateOf<String?>(null) }
+    var isExtractingAudio by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { VideoImportRepository.inspect(context, uri) }
@@ -78,6 +83,23 @@ private fun PeakCutHome(onOpenAi: () -> Unit) {
                     Text(video.displayName, color = Color(0xFFB9E6C9), fontWeight = FontWeight.SemiBold)
                     Text("${video.durationLabel}  •  ${video.resolutionLabel}", color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
                     Text(video.sizeLabel, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                isExtractingAudio = true
+                                audioStatus = "Decoding audio…"
+                                runCatching { AudioExtractionRepository.extractToWav(context, video.uri) }
+                                    .onSuccess { audioStatus = "ASR audio ready: ${it.name}" }
+                                    .onFailure { audioStatus = it.message ?: "Audio extraction failed." }
+                                isExtractingAudio = false
+                            }
+                        },
+                        enabled = !isExtractingAudio,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (isExtractingAudio) "Preparing audio…" else "Prepare audio for transcription")
+                    }
+                    audioStatus?.let { Text(it, color = Color.LightGray, style = MaterialTheme.typography.bodySmall) }
                 }
                 importError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
