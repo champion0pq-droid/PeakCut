@@ -13,6 +13,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 
 /**
  * Decodes the selected video's audio track into a 16-bit PCM WAV file.
@@ -55,6 +57,7 @@ object AudioExtractionRepository {
             BufferedOutputStream(FileOutputStream(rawFile)).use { output ->
                 val info = MediaCodec.BufferInfo()
                 while (!outputEos) {
+                    coroutineContext.ensureActive()
                     if (!inputEos) {
                         val inputIndex = decoder.dequeueInputBuffer(10_000)
                         if (inputIndex >= 0) {
@@ -67,7 +70,7 @@ object AudioExtractionRepository {
                             } else {
                                 decoder.queueInputBuffer(
                                     inputIndex, 0, sampleSize, extractor.sampleTime,
-                                    extractor.sampleFlags
+                                    0
                                 )
                                 extractor.advance()
                             }
@@ -115,10 +118,11 @@ object AudioExtractionRepository {
                                         output.write(converted)
                                         pcmBytes += converted.size
                                     }
-                                    else -> {
+                                    android.media.AudioFormat.ENCODING_PCM_16BIT -> {
                                         output.write(pcm)
                                         pcmBytes += pcm.size
                                     }
+                                    else -> error("Unsupported decoder PCM encoding: $outputEncoding")
                                 }
                             }
                             outputEos = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
@@ -130,6 +134,9 @@ object AudioExtractionRepository {
 
             check(sampleRate > 0 && channelCount > 0 && pcmBytes > 0) {
                 "Audio decoding produced no usable PCM samples."
+            }
+            check(pcmBytes <= 0xFFFF_FFFFL - 36L) {
+                "Decoded audio is too large for a standard WAV file."
             }
             writeWavHeader(wavFile, pcmBytes, sampleRate, channelCount)
             rawFile.inputStream().use { input ->
