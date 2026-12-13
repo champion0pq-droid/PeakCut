@@ -174,7 +174,7 @@ $transcriptText
         var escaped = false
         text.forEachIndexed { index, char ->
             if (inString) {
-                if (escaped) escaped = false else if (char == '\\\\') escaped = true else if (char == '"') inString = false
+                if (escaped) escaped = false else if (char == '\\') escaped = true else if (char == '"') inString = false
             } else when (char) {
                 '"' -> inString = true
                 '[', '{' -> { if (depth == 0) start = index; depth++ }
